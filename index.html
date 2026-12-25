@@ -333,9 +333,9 @@
             <input id="reconDiluentMl" type="number" min="0" step="any" inputmode="decimal" class="mt-1 w-full min-h-[46px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-violet-400" placeholder="Enter actual volume" />
           </label>
           <div class="grid grid-cols-2 gap-2.5">
-            <label for="reconDoseAmount" class="text-[11px] font-medium text-slate-400">Prescribed weekly total</label>
-            <label for="reconDoseUnit" class="text-[11px] font-medium text-slate-400">Unit</label>
-            <input id="reconDoseAmount" type="number" min="0" step="any" inputmode="decimal" class="min-h-[46px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-violet-400" placeholder="Enter amount" />
+            <label for="reconDoseAmount" class="text-[11px] font-medium text-slate-400">Prescribed Reta dosage — weekly total</label>
+            <label for="reconDoseUnit" class="text-[11px] font-medium text-slate-400">Dosage unit</label>
+            <input id="reconDoseAmount" type="number" min="0" step="any" inputmode="decimal" class="min-h-[46px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-violet-400" placeholder="Enter prescribed amount" />
             <select id="reconDoseUnit" class="min-h-[46px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-violet-400">
               <option value="mg">mg</option>
               <option value="mcg">mcg</option>
@@ -372,6 +372,17 @@
             </label>
             <label for="timelineGoalWeight" class="text-[11px] font-medium text-slate-400">Goal weight
               <input id="timelineGoalWeight" type="number" min="1" step="0.1" inputmode="decimal" class="mt-1 w-full min-h-[46px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-violet-400" placeholder="lb" />
+            </label>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label for="timelineDoseAmount" class="text-[11px] font-medium text-slate-400">Prescribed Reta dosage per injection
+              <input id="timelineDoseAmount" type="number" min="0" step="0.001" inputmode="decimal" class="mt-1 w-full min-h-[46px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-violet-400" placeholder="Enter prescribed amount" />
+            </label>
+            <label for="timelineDoseUnit" class="text-[11px] font-medium text-slate-400">Dosage unit
+              <select id="timelineDoseUnit" class="mt-1 w-full min-h-[46px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-violet-400">
+                <option value="mg">mg</option>
+                <option value="mcg" selected>mcg</option>
+              </select>
             </label>
           </div>
           <div class="grid grid-cols-2 gap-2.5">
@@ -1743,10 +1754,13 @@
         if (startWeight === null) return;
         const goalWeight = readPositiveValue('timelineGoalWeight', 'goal weight');
         if (goalWeight === null) return;
+        const doseAmount = readPositiveValue('timelineDoseAmount', 'prescribed Reta dosage');
+        if (doseAmount === null) return;
         if (goalWeight >= startWeight) {
           showToast('Goal weight must be below starting weight.');
           return;
         }
+        const doseUnit = document.getElementById('timelineDoseUnit').value;
 
         const totalLoss = startWeight - goalWeight;
         const pace = document.getElementById('timelineLossRate').value;
@@ -1770,11 +1784,11 @@
             : 'Illustrative straight-line pace';
 
         document.getElementById('timelineSummary').textContent =
-          `${formatCalculation(totalLoss)} lb total planning loss · ${formatCalculation(averageWeeklyLoss)} lb/week average goal pace`;
+          `${formatCalculation(totalLoss)} lb total planning loss · ${formatCalculation(averageWeeklyLoss)} lb/week average goal pace · Prescribed dosage: ${formatCalculation(doseAmount)} ${doseUnit} per injection`;
         document.getElementById('timelineGoalDate').textContent =
           `${paceLabel}: reach ${formatCalculation(goalWeight)} lb around ${formatFull(goalDate)}.`;
         document.getElementById('timelineWarning').textContent =
-          'Planning illustration only. Reta and other factors do not produce guaranteed, even weight loss. Results may be faster, slower, incomplete, or include plateaus.';
+          'Planning illustration only. The entered Reta dosage is shown for reference and is not used to calculate weight loss. Reta and other factors do not produce guaranteed, even weight loss. Results may be faster, slower, incomplete, or include plateaus.';
 
         renderTimelineChart(points, startWeight, goalWeight);
 
@@ -1872,6 +1886,7 @@
       });
       [
         'timelineStartWeight', 'timelineGoalWeight', 'timelineLossRate',
+        'timelineDoseAmount', 'timelineDoseUnit',
       ].forEach((id) => {
         document.getElementById(id).addEventListener('input', () => {
           document.getElementById('timelineResult').classList.add('hidden');
