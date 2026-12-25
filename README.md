@@ -11,12 +11,20 @@ An offline-ready PWA for testosterone and Reta injection schedules and site rota
 - ICS calendar export
 - Installable PWA behavior
 
+## Install on a phone
+
+The GitHub Pages workflow publishes the app at:
+
+https://hicks191996-beep.github.io/Injection-tracker/
+
+Open that URL in your phone's browser. On Android, use the browser menu and choose **Install app** or **Add to Home screen**. On iPhone, open it in Safari, tap **Share**, then **Add to Home Screen**. The first visit must be online; after it loads once, the app shell is cached for offline use.
+
 ## Run locally
 
 ```bash
 python3 -m http.server 4173
 ```
 
-Open `http://localhost:4173`.
+Open `http://localhost:4173`. Service workers are also available on localhost.
 
-The app's Tailwind styles are compiled into `tailwind.css`, so no CDN or build step is needed to run it.
+The app's manifest, icons, service worker, and Tailwind styles are served as static files, so no build step is needed.

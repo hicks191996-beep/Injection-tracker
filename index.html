@@ -12,110 +12,9 @@
   <meta name="description" content="Offline-ready Testosterone & Reta injection schedule and site rotation tracker." />
   <title>Injection Tracker</title>
 
-  <!-- Dynamic Manifest & Apple Touch Icon injected before load -->
-  <link id="pwaManifestLink" rel="manifest" />
-  <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="180x180" />
-  <link id="faviconLink" rel="icon" type="image/svg+xml" />
-
-  <script>
-    (function bootstrapPWAHead() {
-      // Custom Syringe / Medical Cross SVG Icon (works cleanly on #0f172a background)
-      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-        <defs>
-          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#0f172a"/>
-            <stop offset="100%" stop-color="#1e293b"/>
-          </linearGradient>
-          <linearGradient id="acc" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#22d3ee"/>
-            <stop offset="100%" stop-color="#818cf8"/>
-          </linearGradient>
-        </defs>
-        <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-        <rect x="20" y="20" width="472" height="472" rx="96" fill="none" stroke="#334155" stroke-width="6"/>
-        <g transform="translate(256,256) rotate(-45) translate(-256,-256)">
-          <!-- Plunger -->
-          <rect x="242" y="84" width="28" height="66" rx="8" fill="#94a3b8"/>
-          <rect x="210" y="74" width="92" height="18" rx="9" fill="#cbd5e1"/>
-          <!-- Barrel -->
-          <rect x="214" y="148" width="84" height="184" rx="18" fill="#0f172a" stroke="url(#acc)" stroke-width="14"/>
-          <!-- Fluid fill -->
-          <rect x="226" y="220" width="60" height="100" rx="10" fill="url(#acc)" opacity="0.85"/>
-          <!-- Graduation ticks -->
-          <line x1="226" y1="180" x2="250" y2="180" stroke="#e2e8f0" stroke-width="7" stroke-linecap="round"/>
-          <line x1="226" y1="212" x2="262" y2="212" stroke="#e2e8f0" stroke-width="7" stroke-linecap="round"/>
-          <line x1="226" y1="244" x2="250" y2="244" stroke="#0f172a" stroke-width="7" stroke-linecap="round"/>
-          <line x1="226" y1="276" x2="262" y2="276" stroke="#0f172a" stroke-width="7" stroke-linecap="round"/>
-          <!-- Hub & Needle -->
-          <rect x="236" y="332" width="40" height="28" rx="8" fill="#94a3b8"/>
-          <line x1="256" y1="360" x2="256" y2="434" stroke="#e2e8f0" stroke-width="10" stroke-linecap="round"/>
-        </g>
-      </svg>`;
-
-      const svgDataUri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
-      document.getElementById('faviconLink').href = svgDataUri;
-      document.getElementById('appleTouchIconLink').href = svgDataUri;
-
-      // Render crisp PNG data URI for iOS / Android manifest compatibility
-      try {
-        const img = new Image();
-        img.onload = function () {
-          const canvas = document.createElement('canvas');
-          canvas.width = 512;
-          canvas.height = 512;
-          const ctx = canvas.getContext('2d');
-          if (ctx) {
-            ctx.drawImage(img, 0, 0, 512, 512);
-            const pngUri = canvas.toDataURL('image/png');
-            document.getElementById('appleTouchIconLink').href = pngUri;
-            attachManifest(pngUri, svgDataUri);
-          } else {
-            attachManifest(null, svgDataUri);
-          }
-        };
-        img.onerror = function () {
-          attachManifest(null, svgDataUri);
-        };
-        img.src = svgDataUri;
-      } catch (e) {
-        attachManifest(null, svgDataUri);
-      }
-
-      function attachManifest(pngUri, svgUri) {
-        const icons = [
-          { src: svgUri, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-          { src: svgUri, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
-        ];
-        if (pngUri) {
-          icons.unshift(
-            { src: pngUri, sizes: '192x192', type: 'image/png', purpose: 'any' },
-            { src: pngUri, sizes: '512x512', type: 'image/png', purpose: 'any' }
-          );
-        }
-
-        const manifest = {
-          name: 'Injection Tracker',
-          short_name: 'Injections',
-          description: 'Offline Testosterone & Reta injection schedule and site rotation tracker.',
-          start_url: location.href.split('#')[0],
-          scope: './',
-          display: 'standalone',
-          orientation: 'portrait',
-          theme_color: '#0f172a',
-          background_color: '#0f172a',
-          icons: icons
-        };
-
-        try {
-          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-          document.getElementById('pwaManifestLink').href = URL.createObjectURL(blob);
-        } catch (err) {
-          document.getElementById('pwaManifestLink').href =
-            'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
-        }
-      }
-    })();
-  </script>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
 
   <link rel="stylesheet" href="./tailwind.css" />
   <style>
@@ -651,50 +550,17 @@
       'use strict';
 
       // ============================================================
-      // 1. INLINE SERVICE WORKER REGISTRATION FOR OFFLINE SUPPORT
+      // 1. SERVICE WORKER REGISTRATION FOR OFFLINE SUPPORT
       // ============================================================
       (function registerOfflineServiceWorker() {
-        if (!('serviceWorker' in navigator)) return;
-        const swCode = `
-          const CACHE_NAME = 'injection-tracker-pwa-v5';
-          const APP_URL = self.location.href;
-          self.addEventListener('install', (event) => {
-            self.skipWaiting();
-          });
-          self.addEventListener('activate', (event) => {
-            event.waitUntil(
-              caches.keys().then((keys) =>
-                Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-              ).then(() => self.clients.claim())
-            );
-          });
-          self.addEventListener('fetch', (event) => {
-            if (event.request.method !== 'GET') return;
-            event.respondWith(
-              caches.open(CACHE_NAME).then(async (cache) => {
-                try {
-                  const networkResp = await fetch(event.request);
-                  if (networkResp && (networkResp.status === 200 || networkResp.type === 'opaque')) {
-                    cache.put(event.request, networkResp.clone());
-                  }
-                  return networkResp;
-                } catch (err) {
-                  const cached = await cache.match(event.request);
-                  return cached || Response.error();
-                }
-              })
-            );
-          });
-        `;
-        try {
-          const swBlob = new Blob([swCode], { type: 'application/javascript' });
-          const swUrl = URL.createObjectURL(swBlob);
-          navigator.serviceWorker.register(swUrl).catch(() => {
-            // Blob SW may be restricted on file:// or sandboxed frames; localStorage still works 100% offline
-          });
-        } catch (err) {
-          // Graceful fallback
-        }
+        if (
+          !('serviceWorker' in navigator) ||
+          (location.protocol !== 'https:' && location.hostname !== 'localhost')
+        ) return;
+
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch((error) => {
+          console.error('Service worker registration failed:', error);
+        });
       })();
 
       // ============================================================
