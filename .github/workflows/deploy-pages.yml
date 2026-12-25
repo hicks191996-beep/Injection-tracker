@@ -9,6 +9,7 @@ on:
       - manifest.webmanifest
       - sw.js
       - icons/**
+      - .github/workflows/deploy-pages.yml
   workflow_dispatch:
 
 permissions:
@@ -36,12 +37,7 @@ jobs:
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: |
-            index.html
-            tailwind.css
-            manifest.webmanifest
-            sw.js
-            icons/
+          path: .
       - name: Deploy site
         id: deployment
         uses: actions/deploy-pages@v4
