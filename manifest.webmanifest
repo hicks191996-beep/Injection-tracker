@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Injection Tracker",
-  "short_name": "Injections",
+  "name": "Inject",
+  "short_name": "Inject",
   "description": "Injection schedule, history, and dose calculation tools.",
   "start_url": "./",
   "scope": "./",
