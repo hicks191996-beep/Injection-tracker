@@ -43,6 +43,9 @@
     .tab-view {
       animation: fadeSlideUp 0.2s ease-out;
     }
+    .nav-grid-five {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
     .sheet-animate {
       animation: sheetIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
     }
@@ -271,6 +274,84 @@
         </div>
       </section>
 
+      <!-- ==================== CALCULATOR TAB ==================== -->
+      <section id="tab-calculator" class="tab-view hidden space-y-4">
+        <div class="rounded-3xl bg-amber-500/15 border border-amber-500/30 p-4">
+          <h2 class="text-sm font-bold text-amber-300">Calculation aid only</h2>
+          <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+            These tools do not recommend or verify a dose. Use the dose and preparation instructions from your licensed clinician and product label. Check units and syringe calibration before use.
+          </p>
+        </div>
+
+        <div class="rounded-3xl bg-slate-800/70 border border-slate-700/70 p-4 space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-white">Dose calculator</h2>
+            <p class="text-xs text-slate-400 mt-1">Convert a prescribed amount and solution concentration into volume.</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label for="calcDoseAmount" class="text-[11px] font-medium text-slate-400">Prescribed amount</label>
+            <label for="calcDoseUnit" class="text-[11px] font-medium text-slate-400">Unit</label>
+            <input id="calcDoseAmount" type="number" min="0" step="any" inputmode="decimal" class="min-h-[46px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-400" placeholder="Enter amount" />
+            <select id="calcDoseUnit" class="min-h-[46px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-400">
+              <option value="mg">mg</option>
+              <option value="mcg">mcg</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label for="calcConcentration" class="text-[11px] font-medium text-slate-400">Solution concentration (mg/mL)
+              <input id="calcConcentration" type="number" min="0" step="any" inputmode="decimal" class="mt-1 w-full min-h-[46px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-400" placeholder="Enter concentration" />
+            </label>
+            <label for="calcSyringeScale" class="text-[11px] font-medium text-slate-400">Syringe scale (units/mL)
+              <input id="calcSyringeScale" type="number" min="0" step="any" inputmode="decimal" class="mt-1 w-full min-h-[46px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-400" placeholder="Check syringe label" />
+            </label>
+          </div>
+          <button id="calculateDoseBtn" type="button" class="w-full min-h-[46px] rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition">Calculate volume</button>
+          <div id="doseCalcResult" role="status" aria-live="polite" class="hidden rounded-2xl bg-slate-900 border border-cyan-500/30 p-3.5 space-y-1">
+            <p class="text-xs text-slate-400">Calculated volume</p>
+            <p id="doseCalcVolume" class="text-lg font-extrabold text-cyan-300"></p>
+            <p id="doseCalcUnits" class="text-xs font-semibold text-slate-200"></p>
+          </div>
+        </div>
+
+        <div class="rounded-3xl bg-slate-800/70 border border-slate-700/70 p-4 space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-white">Peptide reconstitution</h2>
+            <p class="text-xs text-slate-400 mt-1">Calculate concentration from vial contents and diluent volume, then convert an entered prescribed amount.</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label for="reconVialAmount" class="text-[11px] font-medium text-slate-400">Vial amount</label>
+            <label for="reconVialUnit" class="text-[11px] font-medium text-slate-400">Unit</label>
+            <input id="reconVialAmount" type="number" min="0" step="any" inputmode="decimal" class="min-h-[46px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-violet-400" placeholder="Enter vial amount" />
+            <select id="reconVialUnit" class="min-h-[46px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-violet-400">
+              <option value="mg">mg</option>
+              <option value="mcg">mcg</option>
+            </select>
+          </div>
+          <label for="reconDiluentMl" class="block text-[11px] font-medium text-slate-400">Diluent added (mL)
+            <input id="reconDiluentMl" type="number" min="0" step="any" inputmode="decimal" class="mt-1 w-full min-h-[46px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-violet-400" placeholder="Enter actual volume" />
+          </label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label for="reconDoseAmount" class="text-[11px] font-medium text-slate-400">Prescribed amount</label>
+            <label for="reconDoseUnit" class="text-[11px] font-medium text-slate-400">Unit</label>
+            <input id="reconDoseAmount" type="number" min="0" step="any" inputmode="decimal" class="min-h-[46px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-violet-400" placeholder="Enter amount" />
+            <select id="reconDoseUnit" class="min-h-[46px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-violet-400">
+              <option value="mg">mg</option>
+              <option value="mcg">mcg</option>
+            </select>
+          </div>
+          <label for="reconSyringeScale" class="block text-[11px] font-medium text-slate-400">Syringe scale (units/mL)
+            <input id="reconSyringeScale" type="number" min="0" step="any" inputmode="decimal" class="mt-1 w-full min-h-[46px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-violet-400" placeholder="Check syringe label" />
+          </label>
+          <button id="calculateReconBtn" type="button" class="w-full min-h-[46px] rounded-2xl bg-violet-500 hover:bg-slate-700 text-white font-bold text-sm transition">Calculate reconstitution</button>
+          <div id="reconCalcResult" role="status" aria-live="polite" class="hidden rounded-2xl bg-slate-900 border border-violet-500/30 p-3.5 space-y-1">
+            <p class="text-xs text-slate-400">Calculated concentration</p>
+            <p id="reconCalcConcentration" class="text-lg font-extrabold text-violet-300"></p>
+            <p id="reconCalcVolume" class="text-xs font-semibold text-slate-200"></p>
+            <p id="reconCalcUnits" class="text-xs font-semibold text-slate-200"></p>
+          </div>
+        </div>
+      </section>
+
       <!-- ==================== SETTINGS TAB ==================== -->
       <section id="tab-settings" class="tab-view hidden space-y-4">
         <!-- Install PWA Card -->
@@ -407,7 +488,7 @@
 
     <!-- Bottom Tab Navigation -->
     <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-slate-950/95 backdrop-blur-xl border-t border-slate-800 px-2 pt-2 safe-bottom">
-      <div class="grid grid-cols-4 gap-1">
+      <div class="grid nav-grid-five gap-1">
         <button data-tab="home" class="nav-btn min-h-[54px] rounded-2xl flex flex-col items-center justify-center gap-1 text-cyan-400 bg-slate-900 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
@@ -427,6 +508,13 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           <span class="text-[10px] font-bold">History</span>
+        </button>
+
+        <button data-tab="calculator" class="nav-btn min-h-[54px] rounded-2xl flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h8M8 12h2m4 0h2M8 17h2m4 0h2M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" />
+          </svg>
+          <span class="text-[10px] font-bold">Calc</span>
         </button>
 
         <button data-tab="settings" class="nav-btn min-h-[54px] rounded-2xl flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition">
@@ -1490,7 +1578,7 @@
       // 13. TAB NAVIGATION & EVENT BINDINGS
       // ============================================================
       function switchTab(tab) {
-        ['home', 'calendar', 'history', 'settings'].forEach((t) => {
+        ['home', 'calendar', 'history', 'calculator', 'settings'].forEach((t) => {
           const el = document.getElementById(`tab-${t}`);
           if (t === tab) el.classList.remove('hidden');
           else el.classList.add('hidden');
@@ -1501,6 +1589,70 @@
             isActive ? 'text-cyan-400 bg-slate-900' : 'text-slate-400 hover:text-slate-200'
           }`;
         });
+      }
+
+      function formatCalculation(value) {
+        return Number(value.toPrecision(6)).toString();
+      }
+
+      function readPositiveValue(id, label) {
+        const value = Number(document.getElementById(id).value);
+        if (!Number.isFinite(value) || value <= 0) {
+          showToast(`Enter a valid ${label}.`);
+          return null;
+        }
+        return value;
+      }
+
+      function calculateDose() {
+        const amount = readPositiveValue('calcDoseAmount', 'prescribed amount');
+        if (amount === null) return;
+        const concentration = readPositiveValue('calcConcentration', 'concentration');
+        if (concentration === null) return;
+        const syringeScale = readPositiveValue('calcSyringeScale', 'syringe scale');
+        if (syringeScale === null) return;
+
+        const doseMg = amount * (document.getElementById('calcDoseUnit').value === 'mcg' ? 0.001 : 1);
+        const volumeMl = doseMg / concentration;
+        const syringeUnits = volumeMl * syringeScale;
+        if (![volumeMl, syringeUnits].every(Number.isFinite)) {
+          showToast('The values are outside the calculator range.');
+          return;
+        }
+
+        document.getElementById('doseCalcVolume').textContent = `${formatCalculation(volumeMl)} mL`;
+        document.getElementById('doseCalcUnits').textContent =
+          `Equivalent on the entered syringe scale: ${formatCalculation(syringeUnits)} units`;
+        document.getElementById('doseCalcResult').classList.remove('hidden');
+      }
+
+      function calculateReconstitution() {
+        const vialAmount = readPositiveValue('reconVialAmount', 'vial amount');
+        if (vialAmount === null) return;
+        const diluentMl = readPositiveValue('reconDiluentMl', 'diluent volume');
+        if (diluentMl === null) return;
+        const doseAmount = readPositiveValue('reconDoseAmount', 'prescribed amount');
+        if (doseAmount === null) return;
+        const syringeScale = readPositiveValue('reconSyringeScale', 'syringe scale');
+        if (syringeScale === null) return;
+
+        const vialMg = vialAmount * (document.getElementById('reconVialUnit').value === 'mcg' ? 0.001 : 1);
+        const doseMg = doseAmount * (document.getElementById('reconDoseUnit').value === 'mcg' ? 0.001 : 1);
+        const concentration = vialMg / diluentMl;
+        const volumeMl = doseMg / concentration;
+        const syringeUnits = volumeMl * syringeScale;
+        if (![concentration, volumeMl, syringeUnits].every(Number.isFinite)) {
+          showToast('The values are outside the calculator range.');
+          return;
+        }
+
+        document.getElementById('reconCalcConcentration').textContent =
+          `${formatCalculation(concentration)} mg/mL`;
+        document.getElementById('reconCalcVolume').textContent =
+          `Entered prescribed amount volume: ${formatCalculation(volumeMl)} mL`;
+        document.getElementById('reconCalcUnits').textContent =
+          `Equivalent on the entered syringe scale: ${formatCalculation(syringeUnits)} units`;
+        document.getElementById('reconCalcResult').classList.remove('hidden');
       }
 
       function renderAll() {
@@ -1514,6 +1666,30 @@
 
       document.querySelectorAll('.nav-btn').forEach((btn) => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('calculateDoseBtn').addEventListener('click', calculateDose);
+      document.getElementById('calculateReconBtn').addEventListener('click', calculateReconstitution);
+      [
+        'calcDoseAmount', 'calcDoseUnit', 'calcConcentration', 'calcSyringeScale',
+      ].forEach((id) => {
+        document.getElementById(id).addEventListener('input', () => {
+          document.getElementById('doseCalcResult').classList.add('hidden');
+        });
+        document.getElementById(id).addEventListener('change', () => {
+          document.getElementById('doseCalcResult').classList.add('hidden');
+        });
+      });
+      [
+        'reconVialAmount', 'reconVialUnit', 'reconDiluentMl',
+        'reconDoseAmount', 'reconDoseUnit', 'reconSyringeScale',
+      ].forEach((id) => {
+        document.getElementById(id).addEventListener('input', () => {
+          document.getElementById('reconCalcResult').classList.add('hidden');
+        });
+        document.getElementById(id).addEventListener('change', () => {
+          document.getElementById('reconCalcResult').classList.add('hidden');
+        });
       });
 
       document.getElementById('seeAllCalendarBtn').addEventListener('click', () => switchTab('calendar'));

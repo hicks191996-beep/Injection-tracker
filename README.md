@@ -1,23 +1,8 @@
 # Injection Tracker
 
-An offline-ready PWA for testosterone and Reta injection schedules and site rotation.
+An offline-ready app for injection scheduling, site rotation, history, and unit calculations.
 
-## Features
-
-- Injection schedule tracking
-- Site rotation guidance
-- On-device local storage
-- JSON import and export
-- ICS calendar export
-- Installable PWA behavior
-
-## Install on a phone
-
-Enable GitHub Pages once in the repository: **Settings → Pages → Build and deployment → Source → GitHub Actions**. Then run **Deploy to GitHub Pages** from the Actions tab. Future app changes publish automatically at:
-
-https://hicks191996-beep.github.io/Injection-tracker/
-
-After the deployment workflow succeeds, open that URL in your phone's browser. On Android, use the browser menu and choose **Install app** or **Add to Home screen**. On iPhone, open it in Safari, tap **Share**, then **Add to Home Screen**. The first visit must be online; after it loads once, the app shell is cached for offline use.
+The Calculator tab includes a dose-volume converter and a peptide reconstitution calculator. These are arithmetic aids only; they do not recommend doses or replace clinician and product-label instructions. Calculator inputs are not saved.
 
 ## Run locally
 
@@ -25,6 +10,12 @@ After the deployment workflow succeeds, open that URL in your phone's browser. O
 python3 -m http.server 4173
 ```
 
-Open `http://localhost:4173`. Service workers are also available on localhost.
+Open `http://localhost:4173`. No build step is needed.
 
-The app's manifest, icons, service worker, and Tailwind styles are served as static files, so no build step is needed.
+## Install on a phone
+
+The app must be served over HTTPS to install on a phone. Run **Deploy to GitHub Pages** from the Actions tab; the workflow enables Pages and publishes the app at:
+
+https://hicks191996-beep.github.io/Injection-tracker/
+
+Open the published URL in your phone's browser. In Android Chrome, choose **⋮ → Install app** or **Add to Home screen**. On iPhone, open the page in Safari and choose **Share → Add to Home Screen**.

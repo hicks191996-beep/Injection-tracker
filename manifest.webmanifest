@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Injection Tracker",
   "short_name": "Injections",
-  "description": "Offline-ready injection schedule and site rotation tracker.",
+  "description": "Injection schedule, history, and dose calculation tools.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
