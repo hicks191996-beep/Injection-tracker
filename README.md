@@ -2,7 +2,7 @@
 
 An offline-ready app for injection scheduling, site rotation, history, and unit calculations.
 
-The Calculator tab includes a testosterone dose-to-volume converter and a reconstitution calculator for retatrutide (Reta) or other peptides. These are arithmetic aids only: enter amounts and preparation details from clinician, pharmacy, and product-label instructions. They do not recommend or verify doses, products, or preparation methods. Calculator inputs are not saved.
+The Calculator tab includes a testosterone dose-to-volume converter and a reconstitution calculator for retatrutide (Reta) or other peptides. Both split an entered prescribed weekly total across a selected clinician-directed schedule (once weekly, twice weekly, or every other day) and show the amount and volume per injection. The every-other-day option uses a 14-day average and notes the alternating 4-shot/3-shot 7-day periods. The calculators display the syringe sizes supplied by the user, but do not verify equipment suitability. These are arithmetic aids only: enter amounts and preparation details from clinician, pharmacy, and product-label instructions. They do not recommend or verify doses, products, or preparation methods. Calculator inputs are not saved.
 
 ## Run locally
 

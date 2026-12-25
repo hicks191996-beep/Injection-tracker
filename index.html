@@ -279,38 +279,46 @@
         <div class="rounded-3xl bg-amber-500/15 border border-amber-500/30 p-4">
           <h2 class="text-sm font-bold text-amber-300">Calculation aid only</h2>
           <p class="text-xs text-slate-300 mt-1 leading-relaxed">
-            These tools do not recommend or verify a dose. Use the dose and preparation instructions from your licensed clinician and product label. Check units and syringe calibration before use.
+            These tools do not recommend or verify a dose, schedule, product, or preparation. Use only the prescribed weekly total, clinician-directed schedule, and preparation instructions from your clinician, pharmacist, and product label. Every-other-day results are a 14-day average, not a recommendation.
           </p>
         </div>
 
         <div class="rounded-3xl bg-slate-800/70 border border-slate-700/70 p-4 space-y-4">
           <div>
             <h2 class="text-base font-bold text-white">Testosterone dose-to-volume</h2>
-            <p class="text-xs text-slate-400 mt-1">Convert your clinician-prescribed testosterone amount in mg and the labeled concentration in mg/mL into volume.</p>
+            <p class="text-xs text-slate-400 mt-1">Split an entered prescribed weekly total across the clinician-directed schedule and convert each injection to mL.</p>
           </div>
-          <label for="calcDoseAmount" class="block text-[11px] font-medium text-slate-400">Prescribed amount (mg)
-            <input id="calcDoseAmount" type="number" min="0" step="any" inputmode="decimal" class="mt-1 w-full min-h-[46px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-400" placeholder="Enter prescribed mg" />
+          <label for="calcDoseAmount" class="block text-[11px] font-medium text-slate-400">Prescribed weekly total (mg)
+            <input id="calcDoseAmount" type="number" min="0" step="any" inputmode="decimal" class="mt-1 w-full min-h-[46px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-400" placeholder="Enter weekly total from prescription" />
           </label>
           <div class="grid grid-cols-2 gap-2.5">
             <label for="calcConcentration" class="text-[11px] font-medium text-slate-400">Solution concentration (mg/mL)
               <input id="calcConcentration" type="number" min="0" step="any" inputmode="decimal" class="mt-1 w-full min-h-[46px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-400" placeholder="Enter concentration" />
             </label>
-            <label for="calcSyringeScale" class="text-[11px] font-medium text-slate-400">Syringe scale (units/mL)
-              <input id="calcSyringeScale" type="number" min="0" step="any" inputmode="decimal" class="mt-1 w-full min-h-[46px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-400" placeholder="Check syringe label" />
+            <label for="calcSchedule" class="text-[11px] font-medium text-slate-400">Clinician-directed schedule
+              <select id="calcSchedule" class="mt-1 w-full min-h-[46px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-400">
+                <option value="" selected disabled>Select prescribed schedule</option>
+                <option value="1">Once weekly</option>
+                <option value="2">Twice weekly</option>
+                <option value="3.5">Every other day</option>
+              </select>
             </label>
           </div>
-          <button id="calculateDoseBtn" type="button" class="w-full min-h-[46px] rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition">Calculate volume</button>
+          <p class="text-[11px] text-slate-400">Syringe entered: 27G × 1/2 in, 1 mL. Verify the syringe and injection instructions with your clinician or pharmacist.</p>
+          <button id="calculateDoseBtn" type="button" class="w-full min-h-[46px] rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition">Show per-injection breakdown</button>
           <div id="doseCalcResult" role="status" aria-live="polite" class="hidden rounded-2xl bg-slate-900 border border-cyan-500/30 p-3.5 space-y-1">
-            <p class="text-xs text-slate-400">Calculated volume</p>
+            <p class="text-xs text-slate-400">Per-injection breakdown</p>
+            <p id="doseCalcAmount" class="text-sm font-bold text-slate-100"></p>
             <p id="doseCalcVolume" class="text-lg font-extrabold text-cyan-300"></p>
-            <p id="doseCalcUnits" class="text-xs font-semibold text-slate-200"></p>
+            <p id="doseCalcCapacity" class="text-xs font-semibold text-slate-200"></p>
+            <p id="doseCalcScheduleNote" class="text-xs text-amber-300"></p>
           </div>
         </div>
 
         <div class="rounded-3xl bg-slate-800/70 border border-slate-700/70 p-4 space-y-4">
           <div>
             <h2 class="text-base font-bold text-white">Reta or other peptide reconstitution</h2>
-            <p class="text-xs text-slate-400 mt-1">For retatrutide or another peptide: calculate concentration from the vial amount and actual diluent volume, then convert only the prescribed amount entered.</p>
+            <p class="text-xs text-slate-400 mt-1">Calculate concentration from vial amount and actual diluent volume, then split the entered prescribed weekly total across the clinician-directed schedule.</p>
           </div>
           <div class="grid grid-cols-2 gap-2.5">
             <label for="reconVialAmount" class="text-[11px] font-medium text-slate-400">Vial amount</label>
@@ -325,7 +333,7 @@
             <input id="reconDiluentMl" type="number" min="0" step="any" inputmode="decimal" class="mt-1 w-full min-h-[46px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-violet-400" placeholder="Enter actual volume" />
           </label>
           <div class="grid grid-cols-2 gap-2.5">
-            <label for="reconDoseAmount" class="text-[11px] font-medium text-slate-400">Prescribed amount</label>
+            <label for="reconDoseAmount" class="text-[11px] font-medium text-slate-400">Prescribed weekly total</label>
             <label for="reconDoseUnit" class="text-[11px] font-medium text-slate-400">Unit</label>
             <input id="reconDoseAmount" type="number" min="0" step="any" inputmode="decimal" class="min-h-[46px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-violet-400" placeholder="Enter amount" />
             <select id="reconDoseUnit" class="min-h-[46px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-violet-400">
@@ -333,15 +341,23 @@
               <option value="mcg">mcg</option>
             </select>
           </div>
-          <label for="reconSyringeScale" class="block text-[11px] font-medium text-slate-400">Syringe scale (units/mL)
-            <input id="reconSyringeScale" type="number" min="0" step="any" inputmode="decimal" class="mt-1 w-full min-h-[46px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-violet-400" placeholder="Check syringe label" />
+          <label for="reconSchedule" class="block text-[11px] font-medium text-slate-400">Clinician-directed schedule
+            <select id="reconSchedule" class="mt-1 w-full min-h-[46px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-violet-400">
+              <option value="" selected disabled>Select prescribed schedule</option>
+              <option value="1">Once weekly</option>
+              <option value="2">Twice weekly</option>
+              <option value="3.5">Every other day</option>
+            </select>
           </label>
-          <button id="calculateReconBtn" type="button" class="w-full min-h-[46px] rounded-2xl bg-violet-500 hover:bg-slate-700 text-white font-bold text-sm transition">Calculate reconstitution</button>
+          <p class="text-[11px] text-slate-400">Syringe entered: 31G × 5/16 in, 0.5 mL. Verify the syringe and preparation instructions with your clinician or pharmacist.</p>
+          <button id="calculateReconBtn" type="button" class="w-full min-h-[46px] rounded-2xl bg-violet-500 hover:bg-slate-700 text-white font-bold text-sm transition">Show per-injection breakdown</button>
           <div id="reconCalcResult" role="status" aria-live="polite" class="hidden rounded-2xl bg-slate-900 border border-violet-500/30 p-3.5 space-y-1">
             <p class="text-xs text-slate-400">Calculated concentration</p>
             <p id="reconCalcConcentration" class="text-lg font-extrabold text-violet-300"></p>
-            <p id="reconCalcVolume" class="text-xs font-semibold text-slate-200"></p>
-            <p id="reconCalcUnits" class="text-xs font-semibold text-slate-200"></p>
+            <p id="reconCalcDose" class="text-sm font-bold text-slate-100"></p>
+            <p id="reconCalcVolume" class="text-lg font-extrabold text-violet-300"></p>
+            <p id="reconCalcCapacity" class="text-xs font-semibold text-slate-200"></p>
+            <p id="reconCalcScheduleNote" class="text-xs text-amber-300"></p>
           </div>
         </div>
       </section>
@@ -1599,23 +1615,27 @@
       }
 
       function calculateDose() {
-        const amount = readPositiveValue('calcDoseAmount', 'prescribed amount');
-        if (amount === null) return;
+        const weeklyAmount = readPositiveValue('calcDoseAmount', 'prescribed weekly total');
+        if (weeklyAmount === null) return;
         const concentration = readPositiveValue('calcConcentration', 'concentration');
         if (concentration === null) return;
-        const syringeScale = readPositiveValue('calcSyringeScale', 'syringe scale');
-        if (syringeScale === null) return;
-
-        const volumeMl = amount / concentration;
-        const syringeUnits = volumeMl * syringeScale;
-        if (![volumeMl, syringeUnits].every(Number.isFinite)) {
+        const schedule = getScheduleBreakdown('calcSchedule');
+        if (schedule === null) return;
+        const amountPerInjection = weeklyAmount / schedule.injectionsPerWeek;
+        const volumeMl = amountPerInjection / concentration;
+        if (![amountPerInjection, volumeMl].every(Number.isFinite)) {
           showToast('The values are outside the calculator range.');
           return;
         }
 
-        document.getElementById('doseCalcVolume').textContent = `${formatCalculation(volumeMl)} mL`;
-        document.getElementById('doseCalcUnits').textContent =
-          `Equivalent on the entered syringe scale: ${formatCalculation(syringeUnits)} units`;
+        document.getElementById('doseCalcAmount').textContent =
+          `${formatCalculation(amountPerInjection)} mg per injection · ${schedule.label}`;
+        document.getElementById('doseCalcVolume').textContent =
+          `Draw ${formatCalculation(volumeMl)} mL per injection`;
+        document.getElementById('doseCalcCapacity').textContent =
+          syringeCapacityMessage(volumeMl, 1);
+        document.getElementById('doseCalcScheduleNote').textContent =
+          scheduleNote(schedule, weeklyAmount, 'mg');
         document.getElementById('doseCalcResult').classList.remove('hidden');
       }
 
@@ -1624,28 +1644,61 @@
         if (vialAmount === null) return;
         const diluentMl = readPositiveValue('reconDiluentMl', 'diluent volume');
         if (diluentMl === null) return;
-        const doseAmount = readPositiveValue('reconDoseAmount', 'prescribed amount');
-        if (doseAmount === null) return;
-        const syringeScale = readPositiveValue('reconSyringeScale', 'syringe scale');
-        if (syringeScale === null) return;
+        const weeklyAmount = readPositiveValue('reconDoseAmount', 'prescribed weekly total');
+        if (weeklyAmount === null) return;
+        const schedule = getScheduleBreakdown('reconSchedule');
+        if (schedule === null) return;
 
         const vialMg = vialAmount * (document.getElementById('reconVialUnit').value === 'mcg' ? 0.001 : 1);
-        const doseMg = doseAmount * (document.getElementById('reconDoseUnit').value === 'mcg' ? 0.001 : 1);
+        const doseUnit = document.getElementById('reconDoseUnit').value;
+        const amountPerInjection = weeklyAmount / schedule.injectionsPerWeek;
+        const doseMg = amountPerInjection * (doseUnit === 'mcg' ? 0.001 : 1);
         const concentration = vialMg / diluentMl;
         const volumeMl = doseMg / concentration;
-        const syringeUnits = volumeMl * syringeScale;
-        if (![concentration, volumeMl, syringeUnits].every(Number.isFinite)) {
+        if (![concentration, amountPerInjection, volumeMl].every(Number.isFinite)) {
           showToast('The values are outside the calculator range.');
           return;
         }
 
         document.getElementById('reconCalcConcentration').textContent =
           `${formatCalculation(concentration)} mg/mL`;
+        document.getElementById('reconCalcDose').textContent =
+          `${formatCalculation(amountPerInjection)} ${doseUnit} per injection · ${schedule.label}`;
         document.getElementById('reconCalcVolume').textContent =
-          `Entered prescribed amount volume: ${formatCalculation(volumeMl)} mL`;
-        document.getElementById('reconCalcUnits').textContent =
-          `Equivalent on the entered syringe scale: ${formatCalculation(syringeUnits)} units`;
+          `Draw ${formatCalculation(volumeMl)} mL per injection`;
+        document.getElementById('reconCalcCapacity').textContent =
+          syringeCapacityMessage(volumeMl, 0.5);
+        document.getElementById('reconCalcScheduleNote').textContent =
+          scheduleNote(schedule, weeklyAmount, doseUnit);
         document.getElementById('reconCalcResult').classList.remove('hidden');
+      }
+
+      function getScheduleBreakdown(selectId) {
+        const select = document.getElementById(selectId);
+        const injectionsPerWeek = Number(select.value);
+        if (!Number.isFinite(injectionsPerWeek) || injectionsPerWeek <= 0) {
+          showToast('Select the schedule prescribed by your clinician.');
+          return null;
+        }
+        return {
+          injectionsPerWeek,
+          label: select.options[select.selectedIndex].textContent,
+        };
+      }
+
+      function syringeCapacityMessage(volumeMl, capacityMl) {
+        if (volumeMl >= capacityMl) {
+          return `This is at or above the entered ${capacityMl} mL syringe capacity. Confirm the amount and equipment with your clinician or pharmacist.`;
+        }
+        return `Below the entered ${capacityMl} mL syringe capacity; verify the syringe markings and instructions before use.`;
+      }
+
+      function scheduleNote(schedule, weeklyAmount, unit) {
+        if (schedule.injectionsPerWeek !== 3.5) {
+          return `Calculated by dividing the entered weekly total across ${schedule.injectionsPerWeek} equal injections. Use only if this matches the prescription.`;
+        }
+        const perInjection = weeklyAmount / schedule.injectionsPerWeek;
+        return `Every other day alternates 4-shot and 3-shot 7-day periods: ${formatCalculation(perInjection * 4)} ${unit} and ${formatCalculation(perInjection * 3)} ${unit}, respectively. This is a 14-day average split; confirm it is specifically prescribed.`;
       }
 
       function renderAll() {
@@ -1664,7 +1717,7 @@
       document.getElementById('calculateDoseBtn').addEventListener('click', calculateDose);
       document.getElementById('calculateReconBtn').addEventListener('click', calculateReconstitution);
       [
-        'calcDoseAmount', 'calcConcentration', 'calcSyringeScale',
+        'calcDoseAmount', 'calcConcentration', 'calcSchedule',
       ].forEach((id) => {
         document.getElementById(id).addEventListener('input', () => {
           document.getElementById('doseCalcResult').classList.add('hidden');
@@ -1675,7 +1728,7 @@
       });
       [
         'reconVialAmount', 'reconVialUnit', 'reconDiluentMl',
-        'reconDoseAmount', 'reconDoseUnit', 'reconSyringeScale',
+        'reconDoseAmount', 'reconDoseUnit', 'reconSchedule',
       ].forEach((id) => {
         document.getElementById(id).addEventListener('input', () => {
           document.getElementById('reconCalcResult').classList.add('hidden');
