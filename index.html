@@ -285,18 +285,12 @@
 
         <div class="rounded-3xl bg-slate-800/70 border border-slate-700/70 p-4 space-y-4">
           <div>
-            <h2 class="text-base font-bold text-white">Dose calculator</h2>
-            <p class="text-xs text-slate-400 mt-1">Convert a prescribed amount and solution concentration into volume.</p>
+            <h2 class="text-base font-bold text-white">Testosterone dose-to-volume</h2>
+            <p class="text-xs text-slate-400 mt-1">Convert your clinician-prescribed testosterone amount in mg and the labeled concentration in mg/mL into volume.</p>
           </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <label for="calcDoseAmount" class="text-[11px] font-medium text-slate-400">Prescribed amount</label>
-            <label for="calcDoseUnit" class="text-[11px] font-medium text-slate-400">Unit</label>
-            <input id="calcDoseAmount" type="number" min="0" step="any" inputmode="decimal" class="min-h-[46px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-400" placeholder="Enter amount" />
-            <select id="calcDoseUnit" class="min-h-[46px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-400">
-              <option value="mg">mg</option>
-              <option value="mcg">mcg</option>
-            </select>
-          </div>
+          <label for="calcDoseAmount" class="block text-[11px] font-medium text-slate-400">Prescribed amount (mg)
+            <input id="calcDoseAmount" type="number" min="0" step="any" inputmode="decimal" class="mt-1 w-full min-h-[46px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-400" placeholder="Enter prescribed mg" />
+          </label>
           <div class="grid grid-cols-2 gap-2.5">
             <label for="calcConcentration" class="text-[11px] font-medium text-slate-400">Solution concentration (mg/mL)
               <input id="calcConcentration" type="number" min="0" step="any" inputmode="decimal" class="mt-1 w-full min-h-[46px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-400" placeholder="Enter concentration" />
@@ -315,8 +309,8 @@
 
         <div class="rounded-3xl bg-slate-800/70 border border-slate-700/70 p-4 space-y-4">
           <div>
-            <h2 class="text-base font-bold text-white">Peptide reconstitution</h2>
-            <p class="text-xs text-slate-400 mt-1">Calculate concentration from vial contents and diluent volume, then convert an entered prescribed amount.</p>
+            <h2 class="text-base font-bold text-white">Reta or other peptide reconstitution</h2>
+            <p class="text-xs text-slate-400 mt-1">For retatrutide or another peptide: calculate concentration from the vial amount and actual diluent volume, then convert only the prescribed amount entered.</p>
           </div>
           <div class="grid grid-cols-2 gap-2.5">
             <label for="reconVialAmount" class="text-[11px] font-medium text-slate-400">Vial amount</label>
@@ -1612,8 +1606,7 @@
         const syringeScale = readPositiveValue('calcSyringeScale', 'syringe scale');
         if (syringeScale === null) return;
 
-        const doseMg = amount * (document.getElementById('calcDoseUnit').value === 'mcg' ? 0.001 : 1);
-        const volumeMl = doseMg / concentration;
+        const volumeMl = amount / concentration;
         const syringeUnits = volumeMl * syringeScale;
         if (![volumeMl, syringeUnits].every(Number.isFinite)) {
           showToast('The values are outside the calculator range.');
@@ -1671,7 +1664,7 @@
       document.getElementById('calculateDoseBtn').addEventListener('click', calculateDose);
       document.getElementById('calculateReconBtn').addEventListener('click', calculateReconstitution);
       [
-        'calcDoseAmount', 'calcDoseUnit', 'calcConcentration', 'calcSyringeScale',
+        'calcDoseAmount', 'calcConcentration', 'calcSyringeScale',
       ].forEach((id) => {
         document.getElementById(id).addEventListener('input', () => {
           document.getElementById('doseCalcResult').classList.add('hidden');

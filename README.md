@@ -2,7 +2,7 @@
 
 An offline-ready app for injection scheduling, site rotation, history, and unit calculations.
 
-The Calculator tab includes a dose-volume converter and a peptide reconstitution calculator. These are arithmetic aids only; they do not recommend doses or replace clinician and product-label instructions. Calculator inputs are not saved.
+The Calculator tab includes a testosterone dose-to-volume converter and a reconstitution calculator for retatrutide (Reta) or other peptides. These are arithmetic aids only: enter amounts and preparation details from clinician, pharmacy, and product-label instructions. They do not recommend or verify doses, products, or preparation methods. Calculator inputs are not saved.
 
 ## Run locally
 
