@@ -360,6 +360,43 @@
             <p id="reconCalcScheduleNote" class="text-xs text-amber-300"></p>
           </div>
         </div>
+
+        <div class="rounded-3xl bg-slate-800/70 border border-slate-700/70 p-4 space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-white">Reta weight-loss timeline planner</h2>
+            <p class="text-xs text-slate-400 mt-1">Create a simple 52-week planning line from a starting weight to a goal weight. This is not a prediction of Reta results or a medical recommendation.</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label for="timelineStartWeight" class="text-[11px] font-medium text-slate-400">Starting weight
+              <input id="timelineStartWeight" type="number" min="1" step="0.1" inputmode="decimal" class="mt-1 w-full min-h-[46px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-violet-400" placeholder="lb" />
+            </label>
+            <label for="timelineGoalWeight" class="text-[11px] font-medium text-slate-400">Goal weight
+              <input id="timelineGoalWeight" type="number" min="1" step="0.1" inputmode="decimal" class="mt-1 w-full min-h-[46px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-violet-400" placeholder="lb" />
+            </label>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label for="timelineLossRate" class="text-[11px] font-medium text-slate-400">Planning pace
+              <select id="timelineLossRate" class="mt-1 w-full min-h-[46px] px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-violet-400">
+                <option value="linear">Straight line to goal</option>
+                <option value="early">More early, less late</option>
+                <option value="late">Less early, more late</option>
+              </select>
+            </label>
+            <div class="text-[11px] text-slate-400 pt-5 leading-relaxed">Illustrative only<br />52-week view</div>
+          </div>
+          <button id="calculateTimelineBtn" type="button" class="w-full min-h-[46px] rounded-2xl bg-violet-500 hover:bg-violet-400 text-white font-bold text-sm transition">Build 52-week timeline</button>
+          <div id="timelineResult" role="status" aria-live="polite" class="hidden space-y-3">
+            <div class="rounded-2xl bg-slate-900 border border-violet-500/30 p-3.5">
+              <p id="timelineSummary" class="text-sm font-bold text-violet-300"></p>
+              <p id="timelineGoalDate" class="text-xs text-slate-300 mt-1"></p>
+              <p id="timelineWarning" class="text-xs text-amber-300 mt-2"></p>
+            </div>
+            <div class="overflow-x-auto rounded-2xl bg-slate-950 border border-slate-700 p-2">
+              <svg id="timelineChart" viewBox="0 0 560 220" role="img" aria-label="Illustrative 52-week weight timeline" class="w-full min-w-[420px] h-auto"></svg>
+            </div>
+            <div id="timelineMilestones" class="grid grid-cols-2 gap-2"></div>
+          </div>
+        </div>
       </section>
 
       <!-- ==================== SETTINGS TAB ==================== -->
@@ -1701,6 +1738,101 @@
         return `Every other day alternates 4-shot and 3-shot 7-day periods: ${formatCalculation(perInjection * 4)} ${unit} and ${formatCalculation(perInjection * 3)} ${unit}, respectively. This is a 14-day average split; confirm it is specifically prescribed.`;
       }
 
+      function calculateWeightTimeline() {
+        const startWeight = readPositiveValue('timelineStartWeight', 'starting weight');
+        if (startWeight === null) return;
+        const goalWeight = readPositiveValue('timelineGoalWeight', 'goal weight');
+        if (goalWeight === null) return;
+        if (goalWeight >= startWeight) {
+          showToast('Goal weight must be below starting weight.');
+          return;
+        }
+
+        const totalLoss = startWeight - goalWeight;
+        const pace = document.getElementById('timelineLossRate').value;
+        const getWeight = (week) => {
+          const progress = week / 52;
+          let lossProgress = progress;
+          if (pace === 'early') lossProgress = 1 - Math.pow(1 - progress, 1.25);
+          if (pace === 'late') lossProgress = Math.pow(progress, 1.25);
+          return startWeight - (totalLoss * lossProgress);
+        };
+
+        const weeks = [0, 4, 8, 13, 17, 26, 39, 52];
+        const labels = ['Start', 'Month 1', 'Month 2', 'Month 3', 'Month 4', 'Month 6', 'Month 9', 'Month 12'];
+        const points = weeks.map((week) => ({ week, weight: getWeight(week) }));
+        const goalDate = addDays(TODAY_STR, 364);
+        const averageWeeklyLoss = totalLoss / 52;
+        const paceLabel = pace === 'early'
+          ? 'Illustrative faster-start pace'
+          : pace === 'late'
+            ? 'Illustrative slower-start pace'
+            : 'Illustrative straight-line pace';
+
+        document.getElementById('timelineSummary').textContent =
+          `${formatCalculation(totalLoss)} lb total planning loss · ${formatCalculation(averageWeeklyLoss)} lb/week average goal pace`;
+        document.getElementById('timelineGoalDate').textContent =
+          `${paceLabel}: reach ${formatCalculation(goalWeight)} lb around ${formatFull(goalDate)}.`;
+        document.getElementById('timelineWarning').textContent =
+          'Planning illustration only. Reta and other factors do not produce guaranteed, even weight loss. Results may be faster, slower, incomplete, or include plateaus.';
+
+        renderTimelineChart(points, startWeight, goalWeight);
+
+        const milestones = document.getElementById('timelineMilestones');
+        milestones.innerHTML = points.map((point, index) => `
+          <div class="rounded-xl bg-slate-900 border border-slate-700 p-2.5">
+            <p class="text-[10px] font-bold uppercase tracking-wide text-slate-400">${labels[index]} · Week ${point.week}</p>
+            <p class="text-sm font-extrabold ${point.week === 52 ? 'text-violet-300' : 'text-white'} mt-0.5">${formatCalculation(point.weight)} lb</p>
+            <p class="text-[10px] text-slate-400 mt-0.5">${formatCalculation(startWeight - point.weight)} lb from start</p>
+          </div>
+        `).join('');
+
+        document.getElementById('timelineResult').classList.remove('hidden');
+      }
+
+      function renderTimelineChart(points, startWeight, goalWeight) {
+        const chart = document.getElementById('timelineChart');
+        const left = 58;
+        const right = 530;
+        const top = 18;
+        const bottom = 188;
+        const extra = Math.max(5, (startWeight - goalWeight) * 0.12);
+        const maxWeight = startWeight + extra;
+        const minWeight = Math.max(0, goalWeight - extra);
+        const x = (week) => left + (week / 52) * (right - left);
+        const y = (weight) => bottom - ((weight - minWeight) / (maxWeight - minWeight)) * (bottom - top);
+
+        const gridLines = [0, 13, 26, 39, 52].map((week) => {
+          const px = x(week);
+          return `<line x1="${px}" y1="${top}" x2="${px}" y2="${bottom}" stroke="#334155" stroke-width="1" />`;
+        }).join('');
+        const rangeLines = [0, 0.25, 0.5, 0.75, 1].map((fraction) => {
+          const py = top + fraction * (bottom - top);
+          const weight = maxWeight - fraction * (maxWeight - minWeight);
+          return `
+            <line x1="${left}" y1="${py}" x2="${right}" y2="${py}" stroke="#1e293b" stroke-width="1" />
+            <text x="${left - 8}" y="${py + 4}" text-anchor="end" font-size="10" fill="#94a3b8">${formatCalculation(weight)}</text>
+          `;
+        }).join('');
+        const linePoints = points.map((point) => `${x(point.week)},${y(point.weight)}`).join(' ');
+        const dots = points.map((point) => `
+          <circle cx="${x(point.week)}" cy="${y(point.weight)}" r="3.5" fill="#a78bfa" />
+          <title>Week ${point.week}: ${formatCalculation(point.weight)} lb</title>
+        `).join('');
+        const labels = [
+          [0, 'Start'], [13, '3 mo'], [26, '6 mo'], [39, '9 mo'], [52, '12 mo']
+        ].map(([week, label]) => `<text x="${x(week)}" y="208" text-anchor="middle" font-size="10" fill="#94a3b8">${label}</text>`).join('');
+
+        chart.innerHTML = `
+          ${gridLines}
+          ${rangeLines}
+          <polyline points="${linePoints}" fill="none" stroke="#a78bfa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          ${dots}
+          ${labels}
+          <text x="${left}" y="10" font-size="10" fill="#cbd5e1">Weight (lb)</text>
+        `;
+      }
+
       function renderAll() {
         updateConnectivityUI();
         updateInstallBannerUI();
@@ -1716,6 +1848,7 @@
 
       document.getElementById('calculateDoseBtn').addEventListener('click', calculateDose);
       document.getElementById('calculateReconBtn').addEventListener('click', calculateReconstitution);
+      document.getElementById('calculateTimelineBtn').addEventListener('click', calculateWeightTimeline);
       [
         'calcDoseAmount', 'calcConcentration', 'calcSchedule',
       ].forEach((id) => {
@@ -1735,6 +1868,16 @@
         });
         document.getElementById(id).addEventListener('change', () => {
           document.getElementById('reconCalcResult').classList.add('hidden');
+        });
+      });
+      [
+        'timelineStartWeight', 'timelineGoalWeight', 'timelineLossRate',
+      ].forEach((id) => {
+        document.getElementById(id).addEventListener('input', () => {
+          document.getElementById('timelineResult').classList.add('hidden');
+        });
+        document.getElementById(id).addEventListener('change', () => {
+          document.getElementById('timelineResult').classList.add('hidden');
         });
       });
 
